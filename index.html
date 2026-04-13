@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Expense Tracker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&display=swap');
+
+  :root {
+    --bg: #f5f2eb;
+    --surface: #ffffff;
+    --surface2: #f0ede6;
+    --border: #e0dbd0;
+    --text: #1a1714;
+    --text-muted: #7a746a;
+    --accent: #c8470a;
+    --accent-light: #f5e6de;
+    --accent2: #2d6a4f;
+    --accent2-light: #d8ede3;
+    --shadow: 0 2px 12px rgba(26,23,20,0.08);
+    --radius: 12px;
+
+    --cat-groceries: #4a7c59;
+    --cat-dining: #c8470a;
+    --cat-transport: #2563a8;
+    --cat-utilities: #7c4daa;
+    --cat-entertainment: #b5860d;
+    --cat-medical: #c0392b;
+    --cat-shopping: #d35400;
+    --cat-education: #1a6b8a;
+    --cat-travel: #0e7490;
+    --cat-rent: #374151;
+    --cat-misc: #6b7280;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Mono', monospace;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--text);
+    color: var(--bg);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+  }
+  header h1 span { color: #e8a87c; }
+  .header-month {
+    font-size: 0.78rem;
+    opacity: 0.65;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── LAYOUT ── */
+  .app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 28px 20px;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (max-width: 780px) {
+    .app { grid-template-columns: 1fr; }
+    header { padding: 14px 16px; }
+  }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .card-header {
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .card-body { padding: 20px 22px; }
+
+  /* ── FORM ── */
+  .form-grid { display: flex; flex-direction: column; gap: 14px; }
+  label { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); display: block; margin-bottom: 5px; }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 13px;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.88rem;
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(200,71,10,0.12);
+  }
+  textarea { resize: vertical; min-height: 64px; }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  .btn {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 20px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    width: 100%;
+  }
+  .btn-primary:hover { background: #a83a08; transform: translateY(-1px); }
+  .btn-sm {
+    padding: 6px 12px;
+    font-size: 0.72rem;
+    border-radius: 6px;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { background: var(--surface2); color: var(--text); }
+  .btn-danger { background: #fee2e2; color: #b91c1c; border: 1px solid #fecaca; }
+  .btn-danger:hover { background: #fecaca; }
+
+  /* ── SUMMARY PILLS ── */
+  .summary-bar {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .pill {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    box-shadow: var(--shadow);
+  }
+  .pill-label { font-size: 0.68rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 4px; }
+  .pill-value { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.2rem; }
+  .pill-value.income { color: var(--accent2); }
+  .pill-value.expense { color: var(--accent); }
+  .pill-value.balance { color: var(--text); }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border); }
+  .tab {
+    flex: 1;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 12px 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    margin-bottom: -1px;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ── EXPENSE LIST ── */
+  .expense-list { display: flex; flex-direction: column; gap: 2px; max-height: 480px; overflow-y: auto; }
+  .expense-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    transition: background 0.15s;
+    cursor: default;
+  }
+  .expense-item:hover { background: var(--surface2); }
+  .cat-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .expense-info { flex: 1; min-width: 0; }
+  .expense-desc {
+    font-size: 0.84rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+  .expense-meta { font-size: 0.7rem; color: var(--text-muted); margin-top: 1px; }
+  .expense-amount {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .expense-amount.out { color: var(--accent); }
+  .expense-amount.in { color: var(--accent2); }
+  .item-actions {
+    display: flex;
+    gap: 2px;
+    opacity: 0;
+    transition: opacity 0.15s;
+    flex-shrink: 0;
+  }
+  .expense-item:hover .item-actions { opacity: 1; }
+  .del-btn, .edit-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 0.82rem;
+    padding: 4px 7px;
+    border-radius: 4px;
+    transition: background 0.15s, color 0.15s;
+    color: var(--text-muted);
+  }
+  .edit-btn:hover { background: #e0f0ff; color: #1a6b8a; }
+  .del-btn:hover  { background: #fee2e2; color: #b91c1c; }
+
+  /* ── EDIT MODAL ── */
+  .modal-backdrop {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(26,23,20,0.45);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal {
+    background: var(--surface);
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    box-shadow: 0 8px 40px rgba(26,23,20,0.18);
+    width: 100%;
+    max-width: 440px;
+    animation: modalIn 0.22s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  @keyframes modalIn {
+    from { transform: translateY(18px) scale(0.97); opacity: 0; }
+    to   { transform: none; opacity: 1; }
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .modal-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .modal-close {
+    background: none; border: none; cursor: pointer;
+    font-size: 1.2rem; color: var(--text-muted); padding: 2px 6px; border-radius: 4px;
+  }
+  .modal-close:hover { background: var(--surface2); }
+  .modal-body { padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+  .modal-footer {
+    display: flex; gap: 10px;
+    padding: 14px 22px 20px;
+    border-top: 1px solid var(--border);
+  }
+  .modal-footer .btn { flex: 1; }
+
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+  }
+  .empty-state .icon { font-size: 2.5rem; margin-bottom: 10px; }
+
+  /* ── BUDGET TABLE ── */
+  .budget-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+  .budget-table th {
+    text-align: left;
+    padding: 8px 10px;
+    font-size: 0.68rem;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .budget-table td { padding: 10px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  .budget-table tr:last-child td { border-bottom: none; }
+  .budget-bar-wrap { height: 6px; background: var(--surface2); border-radius: 10px; overflow: hidden; min-width: 80px; }
+  .budget-bar { height: 100%; border-radius: 10px; transition: width 0.4s; }
+  .budget-input {
+    width: 90px;
+    padding: 5px 8px;
+    font-size: 0.8rem;
+    text-align: right;
+  }
+  .over-budget { color: var(--accent); font-weight: 600; }
+
+  /* ── FILTER BAR ── */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .filter-bar select, .filter-bar input[type="month"] {
+    width: auto;
+    flex: none;
+    font-size: 0.78rem;
+    padding: 7px 10px;
+  }
+  .csv-btn {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* ── MONTH NAV ── */
+  .month-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .month-nav button {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 28px;
+    height: 28px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .month-nav button:hover { background: var(--border); }
+  .month-display { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.85rem; min-width: 110px; text-align: center; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--text); color: var(--bg);
+    padding: 10px 22px; border-radius: 30px;
+    font-size: 0.82rem; letter-spacing: 0.03em;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999; pointer-events: none;
+  }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── SCROLLBAR ── */
+  .expense-list::-webkit-scrollbar { width: 4px; }
+  .expense-list::-webkit-scrollbar-track { background: transparent; }
+  .expense-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>₹ expense<span>.</span>track</h1>
+  <div class="header-month" id="headerMonth"></div>
+</header>
+
+<div class="app">
+
+  <!-- LEFT: Add Expense Form -->
+  <div>
+    <div class="card" style="margin-bottom:20px">
+      <div class="card-header">
+        <span class="card-title">Add Expense</span>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div>
+            <label>Type</label>
+            <div style="display:flex;gap:10px">
+              <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:0.84rem;margin:0;cursor:pointer">
+                <input type="radio" name="txnType" value="expense" checked style="width:auto"> Expense
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:0.84rem;margin:0;cursor:pointer">
+                <input type="radio" name="txnType" value="income" style="width:auto"> Income
+              </label>
+            </div>
+          </div>
+          <div class="row2">
+            <div>
+              <label>Date</label>
+              <input type="date" id="txnDate">
+            </div>
+            <div>
+              <label>Amount (₹)</label>
+              <input type="number" id="txnAmount" placeholder="0.00" min="0" step="0.01">
+            </div>
+          </div>
+          <div id="categoryRow">
+            <label>Category</label>
+            <select id="txnCategory">
+              <option value="Groceries">🛒 Groceries</option>
+              <option value="Dining">🍽️ Dining / Restaurants</option>
+              <option value="Transport">🚗 Transport / Fuel</option>
+              <option value="Utilities">💡 Utilities</option>
+              <option value="Entertainment">🎬 Entertainment</option>
+              <option value="Medical">🏥 Medical / Health</option>
+              <option value="Shopping">🛍️ Shopping / Clothing</option>
+              <option value="Education">📚 Education</option>
+              <option value="Travel">✈️ Travel</option>
+              <option value="Rent">🏠 Rent / EMI</option>
+              <option value="Miscellaneous">📦 Miscellaneous</option>
+            </select>
+          </div>
+          <div>
+            <label>Description</label>
+            <input type="text" id="txnDesc" placeholder="What was this for?">
+          </div>
+          <div>
+            <label>Note (optional)</label>
+            <textarea id="txnNote" placeholder="Any extra details…"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="addTransaction()">+ Add Entry</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Budget Card -->
+    <div class="card">
+      <div class="card-header">
+        <span class="card-title">Monthly Budgets</span>
+        <button class="btn btn-ghost btn-sm" onclick="saveBudgets()">Save</button>
+      </div>
+      <div class="card-body" style="padding:0">
+        <table class="budget-table">
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>Spent</th>
+              <th>Budget ₹</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="budgetBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: Transactions -->
+  <div>
+    <div class="summary-bar">
+      <div class="pill">
+        <div class="pill-label">Income</div>
+        <div class="pill-value income" id="summIncome">₹0</div>
+      </div>
+      <div class="pill">
+        <div class="pill-label">Expenses</div>
+        <div class="pill-value expense" id="summExpense">₹0</div>
+      </div>
+      <div class="pill">
+        <div class="pill-label">Balance</div>
+        <div class="pill-value balance" id="summBalance">₹0</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="padding:16px 18px 0">
+        <div class="filter-bar">
+          <div class="month-nav">
+            <button onclick="changeMonth(-1)">‹</button>
+            <div class="month-display" id="monthDisplay"></div>
+            <button onclick="changeMonth(1)">›</button>
+          </div>
+          <select id="filterCat" onchange="renderList()" style="flex:1;min-width:120px">
+            <option value="">All Categories</option>
+            <option value="Groceries">Groceries</option>
+            <option value="Dining">Dining</option>
+            <option value="Transport">Transport</option>
+            <option value="Utilities">Utilities</option>
+            <option value="Entertainment">Entertainment</option>
+            <option value="Medical">Medical</option>
+            <option value="Shopping">Shopping</option>
+            <option value="Education">Education</option>
+            <option value="Travel">Travel</option>
+            <option value="Rent">Rent</option>
+            <option value="Miscellaneous">Miscellaneous</option>
+          </select>
+          <div style="display:flex;gap:6px;margin-left:auto">
+            <button class="btn btn-ghost btn-sm" onclick="document.getElementById('importFile').click()" title="Import CSV from a previous session">⬆ Import</button>
+            <input type="file" id="importFile" accept=".csv" style="display:none" onchange="importCSV(event)">
+            <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ Export</button>
+          </div>
+        </div>
+      </div>
+      <div style="padding:0 10px 16px">
+        <div class="expense-list" id="expenseList"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"></div>
+
+<!-- ── EDIT MODAL ── -->
+<div class="modal-backdrop" id="editModal" onclick="closeEditModal(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Edit Entry</span>
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <input type="hidden" id="editId">
+      <div>
+        <label>Type</label>
+        <div style="display:flex;gap:14px">
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:0.84rem;margin:0;cursor:pointer">
+            <input type="radio" name="editType" value="expense" style="width:auto"> Expense
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;text-transform:none;letter-spacing:0;font-size:0.84rem;margin:0;cursor:pointer">
+            <input type="radio" name="editType" value="income" style="width:auto"> Income
+          </label>
+        </div>
+      </div>
+      <div class="row2">
+        <div>
+          <label>Date</label>
+          <input type="date" id="editDate">
+        </div>
+        <div>
+          <label>Amount (&#8377;)</label>
+          <input type="number" id="editAmount" min="0" step="0.01">
+        </div>
+      </div>
+      <div id="editCategoryRow">
+        <label>Category</label>
+        <select id="editCategory">
+          <option value="Groceries">🛒 Groceries</option>
+          <option value="Dining">🍽️ Dining / Restaurants</option>
+          <option value="Transport">🚗 Transport / Fuel</option>
+          <option value="Utilities">💡 Utilities</option>
+          <option value="Entertainment">🎬 Entertainment</option>
+          <option value="Medical">🏥 Medical / Health</option>
+          <option value="Shopping">🛍️ Shopping / Clothing</option>
+          <option value="Education">📚 Education</option>
+          <option value="Travel">✈️ Travel</option>
+          <option value="Rent">🏠 Rent / EMI</option>
+          <option value="Miscellaneous">📦 Miscellaneous</option>
+        </select>
+      </div>
+      <div>
+        <label>Description</label>
+        <input type="text" id="editDesc">
+      </div>
+      <div>
+        <label>Note (optional)</label>
+        <textarea id="editNote"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" style="background:var(--accent2);width:100%" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── DATA ─────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'exptrk_txns_v1';
+const BUDGET_KEY  = 'exptrk_budgets_v1';
+
+const CATS = {
+  Groceries:     { color: '#4a7c59', emoji: '🛒' },
+  Dining:        { color: '#c8470a', emoji: '🍽️' },
+  Transport:     { color: '#2563a8', emoji: '🚗' },
+  Utilities:     { color: '#7c4daa', emoji: '💡' },
+  Entertainment: { color: '#b5860d', emoji: '🎬' },
+  Medical:       { color: '#c0392b', emoji: '🏥' },
+  Shopping:      { color: '#d35400', emoji: '🛍️' },
+  Education:     { color: '#1a6b8a', emoji: '📚' },
+  Travel:        { color: '#0e7490', emoji: '✈️' },
+  Rent:          { color: '#374151', emoji: '🏠' },
+  Miscellaneous: { color: '#6b7280', emoji: '📦' },
+};
+
+let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+let budgets      = JSON.parse(localStorage.getItem(BUDGET_KEY)  || '{}');
+
+// Current view month
+let viewYear, viewMonth;
+const now = new Date();
+viewYear  = now.getFullYear();
+viewMonth = now.getMonth(); // 0-indexed
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+function init() {
+  document.getElementById('txnDate').value = toDateStr(new Date());
+  document.querySelectorAll('input[name="txnType"]').forEach(r =>
+    r.addEventListener('change', () => {
+      document.getElementById('categoryRow').style.display =
+        r.value === 'income' ? 'none' : 'block';
+    })
+  );
+  updateHeaderMonth();
+  renderAll();
+}
+
+function toDateStr(d) {
+  return d.toISOString().slice(0, 10);
+}
+
+function fmtMoney(n) {
+  return '₹' + Math.abs(n).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtDate(str) {
+  const d = new Date(str + 'T00:00:00');
+  return d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+}
+
+// ── MONTH NAV ────────────────────────────────────────────────────────────────
+function changeMonth(delta) {
+  viewMonth += delta;
+  if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+  if (viewMonth < 0)  { viewMonth = 11; viewYear--; }
+  updateHeaderMonth();
+  renderAll();
+}
+
+function updateHeaderMonth() {
+  const d = new Date(viewYear, viewMonth, 1);
+  const label = d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+  document.getElementById('monthDisplay').textContent = label;
+  document.getElementById('headerMonth').textContent  = label;
+}
+
+function txnsForMonth() {
+  return transactions.filter(t => {
+    const d = new Date(t.date + 'T00:00:00');
+    return d.getFullYear() === viewYear && d.getMonth() === viewMonth;
+  });
+}
+
+// ── ADD TRANSACTION ───────────────────────────────────────────────────────────
+function addTransaction() {
+  const type   = document.querySelector('input[name="txnType"]:checked').value;
+  const date   = document.getElementById('txnDate').value;
+  const amount = parseFloat(document.getElementById('txnAmount').value);
+  const cat    = document.getElementById('txnCategory').value;
+  const desc   = document.getElementById('txnDesc').value.trim();
+  const note   = document.getElementById('txnNote').value.trim();
+
+  if (!date)            { toast('Please pick a date.'); return; }
+  if (!amount || amount <= 0) { toast('Enter a valid amount.'); return; }
+  if (!desc)            { toast('Description is required.'); return; }
+
+  const txn = {
+    id: Date.now(),
+    type,
+    date,
+    amount,
+    category: type === 'income' ? 'Income' : cat,
+    desc,
+    note,
+  };
+
+  transactions.unshift(txn);
+  save();
+  clearForm();
+  renderAll();
+  toast('Entry added ✓');
+
+  // Switch view to the month of the new entry
+  const d = new Date(date + 'T00:00:00');
+  viewYear  = d.getFullYear();
+  viewMonth = d.getMonth();
+  updateHeaderMonth();
+  renderAll();
+}
+
+function clearForm() {
+  document.getElementById('txnAmount').value = '';
+  document.getElementById('txnDesc').value   = '';
+  document.getElementById('txnNote').value   = '';
+  document.getElementById('txnDate').value   = toDateStr(new Date());
+}
+
+// ── RENDER ALL ───────────────────────────────────────────────────────────────
+function renderAll() {
+  renderSummary();
+  renderList();
+  renderBudget();
+}
+
+function renderSummary() {
+  const txns = txnsForMonth();
+  let income = 0, expense = 0;
+  txns.forEach(t => {
+    if (t.type === 'income') income  += t.amount;
+    else                     expense += t.amount;
+  });
+  document.getElementById('summIncome').textContent  = fmtMoney(income);
+  document.getElementById('summExpense').textContent = fmtMoney(expense);
+  const bal = income - expense;
+  const balEl = document.getElementById('summBalance');
+  balEl.textContent = fmtMoney(bal);
+  balEl.style.color = bal >= 0 ? 'var(--accent2)' : 'var(--accent)';
+}
+
+function renderList() {
+  const filterCat = document.getElementById('filterCat').value;
+  let txns = txnsForMonth();
+  if (filterCat) txns = txns.filter(t => t.category === filterCat);
+  // Sort by date desc
+  txns = txns.slice().sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id);
+
+  const el = document.getElementById('expenseList');
+  if (!txns.length) {
+    el.innerHTML = `<div class="empty-state"><div class="icon">🧾</div>No entries found.</div>`;
+    return;
+  }
+
+  el.innerHTML = txns.map(t => {
+    const c = t.type === 'income' ? { color: '#2d6a4f', emoji: '💰' } : (CATS[t.category] || CATS.Miscellaneous);
+    return `
+      <div class="expense-item">
+        <div class="cat-dot" style="background:${c.color}"></div>
+        <div class="expense-info">
+          <div class="expense-desc">${esc(t.desc)}</div>
+          <div class="expense-meta">${fmtDate(t.date)} · ${t.category}${t.note ? ' · ' + esc(t.note) : ''}</div>
+        </div>
+        <div class="expense-amount ${t.type === 'income' ? 'in' : 'out'}">
+          ${t.type === 'income' ? '+' : '−'}${fmtMoney(t.amount)}
+        </div>
+        <div class="item-actions">
+          <button class="edit-btn" title="Edit" onclick="openEditModal(${t.id})">✎</button>
+          <button class="del-btn" title="Delete" onclick="deleteTxn(${t.id})">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderBudget() {
+  const txns = txnsForMonth().filter(t => t.type === 'expense');
+  const spent = {};
+  txns.forEach(t => { spent[t.category] = (spent[t.category] || 0) + t.amount; });
+
+  const rows = Object.keys(CATS).map(cat => {
+    const s = spent[cat] || 0;
+    const b = budgets[cat] || 0;
+    const pct = b > 0 ? Math.min(100, (s / b) * 100) : 0;
+    const over = b > 0 && s > b;
+    const barColor = over ? 'var(--accent)' : (pct > 75 ? '#b5860d' : CATS[cat].color);
+    return `
+      <tr>
+        <td>${CATS[cat].emoji} ${cat}</td>
+        <td class="${over ? 'over-budget' : ''}">${fmtMoney(s)}</td>
+        <td>
+          <input class="budget-input" type="number" min="0" step="100"
+            data-cat="${cat}" value="${b || ''}" placeholder="—"
+            style="background:var(--surface2);border:1px solid var(--border);border-radius:6px;color:var(--text);font-family:'DM Mono',monospace">
+        </td>
+        <td style="min-width:90px">
+          ${b > 0 ? `<div class="budget-bar-wrap"><div class="budget-bar" style="width:${pct}%;background:${barColor}"></div></div>` : '<span style="color:var(--text-muted);font-size:0.72rem">— not set</span>'}
+        </td>
+      </tr>`;
+  }).join('');
+
+  document.getElementById('budgetBody').innerHTML = rows;
+}
+
+// ── BUDGET SAVE ───────────────────────────────────────────────────────────────
+function saveBudgets() {
+  document.querySelectorAll('.budget-input').forEach(inp => {
+    const cat = inp.dataset.cat;
+    const val = parseFloat(inp.value);
+    if (!isNaN(val) && val > 0) budgets[cat] = val;
+    else delete budgets[cat];
+  });
+  localStorage.setItem(BUDGET_KEY, JSON.stringify(budgets));
+  renderBudget();
+  toast('Budgets saved ✓');
+}
+
+// ── DELETE ────────────────────────────────────────────────────────────────────
+function deleteTxn(id) {
+  if (!confirm('Delete this entry?')) return;
+  transactions = transactions.filter(t => t.id !== id);
+  save();
+  renderAll();
+  toast('Entry deleted.');
+}
+
+// ── EXPORT CSV ───────────────────────────────────────────────────────────────
+function exportCSV() {
+  const txns = txnsForMonth().slice().sort((a, b) => a.date.localeCompare(b.date));
+  if (!txns.length) { toast('No entries to export.'); return; }
+
+  const rows = [['Date', 'Type', 'Category', 'Description', 'Amount', 'Note']];
+  txns.forEach(t => {
+    rows.push([t.date, t.type, t.category, `"${t.desc.replace(/"/g, '""')}"`,
+               t.amount.toFixed(2), `"${(t.note || '').replace(/"/g, '""')}"`]);
+  });
+
+  const d = new Date(viewYear, viewMonth, 1);
+  const label = d.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' }).replace(' ', '-');
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url; a.download = `expenses-${label}.csv`;
+  a.click(); URL.revokeObjectURL(url);
+  toast('CSV exported ✓');
+}
+
+
+// ── IMPORT CSV ───────────────────────────────────────────────────────────────
+function importCSV(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const lines = e.target.result.split(/\r?\n/).filter(l => l.trim());
+    if (lines.length < 2) { toast('CSV appears empty.'); return; }
+
+    // Validate header
+    const header = lines[0].toLowerCase();
+    if (!header.includes('date') || !header.includes('amount') || !header.includes('description')) {
+      toast('Unrecognised CSV format.'); return;
+    }
+
+    const cols = parseCSVRow(lines[0]);
+    const idx = {
+      date:     cols.findIndex(c => c.toLowerCase() === 'date'),
+      type:     cols.findIndex(c => c.toLowerCase() === 'type'),
+      category: cols.findIndex(c => c.toLowerCase() === 'category'),
+      desc:     cols.findIndex(c => c.toLowerCase() === 'description'),
+      amount:   cols.findIndex(c => c.toLowerCase() === 'amount'),
+      note:     cols.findIndex(c => c.toLowerCase() === 'note'),
+    };
+
+    let imported = 0, skipped = 0, errors = 0;
+
+    for (let i = 1; i < lines.length; i++) {
+      const row = parseCSVRow(lines[i]);
+      if (row.length < 3) continue;
+
+      const date   = (row[idx.date]   || '').trim();
+      const type   = (row[idx.type]   || 'expense').trim().toLowerCase();
+      const cat    = (row[idx.category] || 'Miscellaneous').trim();
+      const desc   = (row[idx.desc]   || '').trim();
+      const amount = parseFloat(row[idx.amount] || '0');
+      const note   = idx.note >= 0 ? (row[idx.note] || '').trim() : '';
+
+      if (!date || !desc || isNaN(amount) || amount <= 0) { errors++; continue; }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { errors++; continue; }
+
+      // Duplicate check: same date + desc + amount + type
+      const isDup = transactions.some(t =>
+        t.date === date && t.desc === desc &&
+        Math.abs(t.amount - amount) < 0.01 && t.type === type
+      );
+      if (isDup) { skipped++; continue; }
+
+      // Assign a unique id that won't clash (use negative timestamp offset)
+      const id = Date.now() - Math.floor(Math.random() * 1e9);
+      transactions.push({ id, type, date, amount,
+        category: type === 'income' ? 'Income' : (CATS[cat] ? cat : 'Miscellaneous'),
+        desc, note });
+      imported++;
+    }
+
+    save();
+    renderAll();
+    event.target.value = ''; // reset so same file can be re-imported if needed
+
+    if (imported > 0) {
+      // Jump to the month of the first imported entry
+      const firstDate = transactions
+        .map(t => t.date).sort()[0];
+      if (firstDate) {
+        const d = new Date(firstDate + 'T00:00:00');
+        viewYear = d.getFullYear(); viewMonth = d.getMonth();
+        updateHeaderMonth(); renderAll();
+      }
+    }
+
+    let msg = imported + ' entr' + (imported === 1 ? 'y' : 'ies') + ' imported';
+    if (skipped)  msg += ', ' + skipped + ' duplicate' + (skipped > 1 ? 's' : '') + ' skipped';
+    if (errors)   msg += ', ' + errors + ' row' + (errors > 1 ? 's' : '') + ' skipped (bad data)';
+    toast(msg);
+  };
+  reader.readAsText(file);
+}
+
+function parseCSVRow(line) {
+  // Handles quoted fields with embedded commas
+  const result = [];
+  let cur = '', inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQ && line[i+1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if (ch === ',' && !inQ) {
+      result.push(cur); cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  result.push(cur);
+  return result;
+}
+
+
+// ── EDIT MODAL ───────────────────────────────────────────────────────────────
+function openEditModal(id) {
+  const t = transactions.find(x => x.id === id);
+  if (!t) return;
+
+  document.getElementById('editId').value     = id;
+  document.getElementById('editDate').value   = t.date;
+  document.getElementById('editAmount').value = t.amount;
+  document.getElementById('editDesc').value   = t.desc;
+  document.getElementById('editNote').value   = t.note || '';
+
+  document.querySelectorAll('input[name="editType"]').forEach(r => {
+    r.checked = r.value === t.type;
+  });
+  document.getElementById('editCategoryRow').style.display = t.type === 'income' ? 'none' : 'block';
+  if (t.type !== 'income') {
+    document.getElementById('editCategory').value = t.category;
+  }
+  document.querySelectorAll('input[name="editType"]').forEach(r => {
+    r.onchange = () => {
+      document.getElementById('editCategoryRow').style.display =
+        r.value === 'income' ? 'none' : 'block';
+    };
+  });
+  document.getElementById('editModal').classList.add('open');
+}
+
+function closeEditModal(e) {
+  if (e && e.target !== document.getElementById('editModal')) return;
+  document.getElementById('editModal').classList.remove('open');
+}
+
+function saveEdit() {
+  const id     = parseInt(document.getElementById('editId').value);
+  const type   = document.querySelector('input[name="editType"]:checked').value;
+  const date   = document.getElementById('editDate').value;
+  const amount = parseFloat(document.getElementById('editAmount').value);
+  const cat    = document.getElementById('editCategory').value;
+  const desc   = document.getElementById('editDesc').value.trim();
+  const note   = document.getElementById('editNote').value.trim();
+
+  if (!date)                   { toast('Please pick a date.'); return; }
+  if (!amount || amount <= 0)  { toast('Enter a valid amount.'); return; }
+  if (!desc)                   { toast('Description is required.'); return; }
+
+  const idx = transactions.findIndex(x => x.id === id);
+  if (idx === -1) return;
+
+  transactions[idx] = { id, type, date, amount,
+    category: type === 'income' ? 'Income' : cat,
+    desc, note };
+
+  save();
+  renderAll();
+  document.getElementById('editModal').classList.remove('open');
+  toast('Entry updated ✓');
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions)); }
+
+function esc(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+init();
+</script>
+</body>
+</html>
